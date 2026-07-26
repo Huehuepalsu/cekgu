@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Sidang Geys</title>
+    
+    <!-- Google Fonts: Bebas Neue untuk judul ala film, Montserrat untuk teks -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Library Konfeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #141414;
+            --brand-color: #E50914;
+            --text-main: #ffffff;
+            --text-muted: #a3a3a3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hero-container {
+            position: relative;
+            width: 100vw;
+            height: 70vh;
+            min-height: 500px;
+            overflow: hidden;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            /* Animasi zoom perlahan */
+            animation: slowZoom 20s linear infinite;
+        }
+
+        @keyframes slowZoom {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Gradasi hitam agar teks terbaca */
+        .hero-vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, var(--bg-color) 0%, transparent 60%, rgba(20,20,20,0.4) 100%);
+        }
+
+        .hero-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 0 40px 40px 40px;
+            z-index: 10;
+        }
+
+        .movie-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5rem;
+            line-height: 1;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+            letter-spacing: 2px;
+        }
+
+        .movie-logo span {
+            color: var(--brand-color);
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .match-score { color: #46d369; }
+        .age-rating { border: 1px solid rgba(255,255,255,0.4); padding: 0 5px; }
+        .quality { border: 1px solid rgba(255,255,255,0.4); padding: 0 5px; border-radius: 3px; font-size: 0.7rem; }
+
+        .hero-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-play {
+            background-color: white;
+            color: black;
+        }
+
+        .btn-play:hover {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn-info {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: rgba(109, 109, 110, 0.4);
+        }
+
+        .content-container {
+            padding: 0 40px 40px 40px;
+            max-width: 800px;
+        }
+
+        .synopsis {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .cast-info {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .cast-info span { color: #fff; }
+
+        .episodes-section {
+            padding: 20px 40px 60px 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .episodes-grid {
+            display: flex;
+            gap: 50px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            
+            /* Sembunyikan scrollbar lintas browser */
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        
+        /* Sembunyikan scrollbar untuk Chrome, Safari, dan Opera */
+        .episodes-grid::-webkit-scrollbar {
+            display: none;
+        }
+
+        .episode-card {
+            flex: 0 0 300px;
+            position: relative;
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .episode-card:hover {
+            transform: scale(1.05);
+            z-index: 2;
+        }
+
+        .episode-img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--bg-color);
+            transition: border-color 0.3s;
+        }
+
+        .episode-card:hover .episode-img {
+            border-color: var(--brand-color);
+        }
+
+        .episode-info {
+            padding: 15px;
+            background-color: #181818;
+        }
+
+        .episode-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .episode-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .play-icon-overlay {
+            position: absolute;
+            top: 65px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .episode-card:hover .play-icon-overlay {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .movie-logo { font-size: 3.5rem; }
+            .hero-content { padding: 0 20px 20px 20px; }
+            .content-container { padding: 0 20px 20px 20px; }
+            .episodes-section { padding: 20px 20px 40px 20px; }
+            .hero-actions { flex-direction: column; }
+            .episode-card { flex: 0 0 260px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO ELEMENT -->
+    <!-- GANTI 'sound-effect.mp3' DENGAN NAMA FILE SUARA KAMU -->
+    <audio id="confettiSound" src="hey-antek-antek-asing-prabowo.mp3" preload="auto"></audio>
+
+    <div class="hero-container">
+        <!-- FOTO UTAMA (Cover Film) -->
+        <img class="hero-image" src="cover.jpeg" alt="Cover Film Kelulusan" style="object-position: 50% 55%;">
+        
+        <div class="hero-vignette"></div>
+
+        <div class="hero-content">
+            <!-- NAMA DAN GELAR (Sebagai Judul Film) -->
+            <div class="movie-logo">DEVI CAHYATI, <span>S.KOM.</span></div>
+            
+            <div class="movie-meta">
+                <span class="match-score">100% Match</span>
+                <span>2026</span>
+                <span class="age-rating">S.Kom</span>
+                <span>4 Seasons (Tahun)</span>
+                <span class="quality">CUMLAUDE</span>
+            </div>
+
+            <div class="hero-actions">
+                <button class="btn btn-play" onclick="playMovie()">
+                    <i class="fa-solid fa-play"></i> Play Confetti
+                </button>
+                <button class="btn btn-info" onclick="scrollToEpisodes()">
+                    <i class="fa-solid fa-circle-info"></i> Behind the Scenes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-container">
+        <!-- PESAN UCAPAN (Sebagai Sinopsis Film) -->
+        <p class="synopsis">
+            Selamatt sidangnyaa cekguuu!! Semoga kedepannya bener-bener menjadi cekguu besarr! roarrr
+        </p>
+        
+        <!-- INFO TAMBAHAN -->
+        <div class="cast-info">
+            <p>Director : <span>Rio Irlandy Pusan</span></p>
+            <p>Genres   : <span>Drama, Thriller, Comedy, Horror</span></p>
+        </div>
+    </div>
+
+    <div class="episodes-section" id="episodes">
+        <h2 class="section-title">Teu manggih foto aib na jirr lah</h2>
+        
+        <div class="episodes-grid">
+            
+            <!-- FOTO KECIL 1 (Episode 1) -->
+            <div class="episode-card" onclick="playMovie()">
+                <img class="episode-img" src="cekgu.jpeg" alt="BTS 1">
+                <i class="fa-regular fa-circle-play play-icon-overlay"></i>
+                <div class="episode-info">
+                    <div class="episode-title">Season 1: Cekgu <span>20m</span></div>
+                    <div class="episode-desc">Ini adalah cita-citaku.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Fungsi scroll ke bagian bawah (Behind the scenes)
+        function scrollToEpisodes() {
+            document.getElementById('episodes').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Fungsi memainkan suara dan meledakkan konfeti ala perayaan
+        function playMovie() {
+            // 1. MEMAINKAN SUARA
+            const sound = document.getElementById('confettiSound');
+            
+            // Reset audio ke awal (jika diklik berkali-kali)
+            sound.currentTime = 0; 
+            
+            // Play audio (menggunakan catch untuk mencegah error di beberapa browser)
+            sound.play().catch(function(error) {
+                console.log("Audio play failed, user interaction might be required first:", error);
+            });
+
+            // 2. MELEDAKKAN KONFETI
+            var duration = 4 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                
+                // Konfeti nuansa Netflix (Merah, Putih, Hitam)
+                confetti(Object.assign({}, defaults, { 
+                    particleCount,
+                    colors: ['#E50914', '#ffffff', '#141414'],
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+                }));
+                confetti(Object.assign({}, defaults, { 
+                    particleCount,
+                    colors: ['#E50914', '#ffffff', '#141414'],
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+                }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
